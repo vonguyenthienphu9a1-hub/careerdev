@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNIQUEST: The Perfect Fusion</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Press Start 2P:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { font-family: 'VT323', monospace; background-color: #0f172a; color: #e2e8f0; overflow: hidden; }
+        .font-rpg { font-family: 'Press Start 2P', cursive; }
+
+        /* Glassmorphism General */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Island Crop Classes */
+        .island-icon {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            border: 3px solid #fbbf24;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.6);
+            background-image: url('35437fbd795e9613c36b409edc7b729b.jpg'); 
+            background-size: 200% 200%; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .island-desert { background-position: 0% 0%; }      
+        .island-asian  { background-position: 100% 0%; }    
+        .island-water  { background-position: 0% 100%; }    
+        .island-fire   { background-position: 100% 100%; }  
+        
+        /* Custom Image Overrides */
+        .island-forest { 
+            background-image: url('forest.jpg'); 
+            background-position: center; background-size: cover;
+        }
+        .island-coliseum {
+            background-image: url('coliseum.jpg');
+            background-position: center;
+            background-size: cover;
+        }
+        .island-volcano {
+            background-image: url('dragons lair.jpg');
+            background-position: center;
+            background-size: cover;
+        }
+        .island-lake {
+            background-image: url('mirror lake.jpg');
+            background-position: center;
+            background-size: cover;
+        }
+        .island-warroom {
+            background-image: url('https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?q=80&w=300&auto=format&fit=crop'); /* Hình bản đồ/chiến thuật */
+            background-position: center;
+            background-size: cover;
+        }
+        .island-crystal {
+            background-image: url('crystal tower.jpg'); /* Hình bản đồ/chiến thuật */
+            background-position: center;
+            background-size: cover;
+        }
+
+        .island-pirate {
+            background-image: url('pirate.jpg'); /* Hình bản đồ/chiến thuật */
+            background-position: center;
+            background-size: cover;
+        }
+        .island-cloud { 
+            background-image: url('https://images.unsplash.com/photo-1500491460312-c32fc2dbc751'); 
+            background-position: center; background-size: cover;
+        }
+        .island-starry {
+            /* Hình bầu trời đêm đầy sao */
+            background-image: url('starry.jpg'); 
+            background-position: center;
+            background-size: cover;
+            border-color: #a78bfa; /* Đổi viền sang màu tím nhạt cho hợp vibe vũ trụ */
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.6); /* Phát sáng màu tím */
+        }
+
+        .island-container:hover .island-icon {
+            transform: scale(1.15) translateY(-10px);
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.9);
+            cursor: pointer;
+        }
+
+        /* Animations */
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+        .animate-float { animation: float 5s ease-in-out infinite; }
+        .animate-float-delay { animation: float 6s ease-in-out infinite; animation-delay: 2s; }
+        
+        @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+        .pulse-ring {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 100px; height: 100px;
+            border-radius: 50%; border: 2px solid rgba(251, 191, 36, 0.8);
+            animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: 1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        
+        .chat-bubble-user { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .chat-bubble-ai { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+
+        /* MOOD SIDEBAR STYLES */
+        .sidebar-mood-box {
+            background: rgba(15, 23, 42, 0.6);
+            border-top: 1px solid #334155;
+            padding: 20px 15px;
+            margin-top: auto; 
+        }
+        .mood-orb {
+            width: 30px; height: 30px;
+            background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rpg: { gold: '#fbbf24', danger: '#ef4444', mana: '#3b82f6', xp: '#10b981', dark: '#0f172a' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- IMAGES CONFIGURATION (Placeholders) ---
+        const IMG_BG_MAIN = "main background.jpg"; 
+        const IMG_BG_GENERIC = "library.jpg";
+        const IMG_FOREST = "forbidden.jpg"; 
+
+        // --- MOCK DATA ---
+        const MEMBERS_DATA = [
+            { 
+                id: 1, name: "You (Wizard)", role: "Wizard", skill: "Data Analysis", level: 8, 
+                hp: 100, maxHp: 100, exp: 1250, nextLevelExp: 2000,
+                avatar: "🧙‍♂️", traits: "Logical, Detail-oriented", 
+                stats: {logic:9, creativity:4, leadership:5, empathy:4, tech:8, communication:6, timeMgmt:7, resilience:8}, 
+                badges: ["Data Master", "Early Bird", "Resilient Warrior"],
+                evidence: [],
+                currentTask: "Analyzing Survey Data", 
+            },
+            { 
+                id: 2, name: "Minh (Bard)", role: "Bard", skill: "Presentation", level: 9, 
+                hp: 100, maxHp: 100, exp: 1800, nextLevelExp: 2500,
+                avatar: "🧝", traits: "Empathetic, Good Listener", 
+                stats: {logic:5, creativity:8, leadership:9, empathy:9, tech:5, communication:10, timeMgmt:6, resilience:7}, 
+                badges: ["Peacemaker", "Top Speaker"],
+                evidence: [{skill: "Speaking", link: "youtube.com", status: "VERIFIED"}],
+                currentTask: "Drafting Slides"
+            },
+            { 
+                id: 3, name: "Hùng (Warrior)", role: "Warrior", skill: "Field Work", level: 7, 
+                hp: 100, maxHp: 100, exp: 900, nextLevelExp: 1500,
+                avatar: "🛡️", traits: "Decisive, Action-oriented", 
+                stats: {logic:6, creativity:3, leadership:7, empathy:5, tech:4, communication:7, timeMgmt:8, resilience:9}, 
+                badges: ["Hard Worker"],
+                evidence: [],
+                currentTask: "Interviewing"
+            },
+            { 
+                id: 4, name: "Lan (Architect)", role: "Architect", skill: "Design", level: 6, 
+                hp: 100, maxHp: 100, exp: 600, nextLevelExp: 1200,
+                avatar: "📐", traits: "Creative, Visual thinker", 
+                stats: {logic:4, creativity:9, leadership:4, empathy:6, tech:7, communication:5, timeMgmt:5, resilience:6}, 
+                badges: ["Design Guru"],
+                evidence: [],
+                currentTask: "Design Template"
+            }
+        ];
+
+        // --- EXPANDED QUESTS (MORE SUBTASKS) ---
+        const INITIAL_QUESTS = [
+            { 
+                id: 101, name: "Mystic Library", type: "RESEARCH", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-asian",
+                difficulty: 3, duration: 2, status: "ONGOING", assignee: 1,
+                assignedDate: "2025-09-13", startDate: "2025-09-14", deadline: "2025-09-17",
+                subtasks: [
+                    {id:1, text:"Find 5 academic sources", done:true}, 
+                    {id:2, text:"Summarize findings", done:false},
+                    {id:3, text:"Check citation format (APA)", done:false},
+                    {id:4, text:"Upload PDF to drive", done:false}
+                ],
+                x: 5, y: 50 
+            },
+            { 
+                id: 102, name: "Forbidden Forest", type: "ANALYSIS", 
+                bgImage: IMG_FOREST, cssClass: "island-forest", 
+                difficulty: 5, duration: 3, status: "NOT_STARTED", assignee: 2,
+                assignedDate: "2025-10-21", startDate: "2025-10-23", deadline: "2025-10-25",
+                subtasks: [
+                    {id:1, text:"Clean Data (Remove duplicates)", done:false},
+                    {id:2, text:"Run Python Script", done:false},
+                    {id:3, text:"Check for outliers", done:false},
+                    {id:4, text:"Normalize variables", done:false},
+                    {id:5, text:"Generate correlation matrix", done:false}
+                ],
+                x: 24, y: 55 
+            },
+            { 
+                id: 103, name: "Crystal Tower", type: "DESIGN", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-crystal",
+                difficulty: 8, duration: 5, status: "ONGOING", assignee: 1,
+                assignedDate: "2025-11-01", startDate: "2025-11-01", deadline: "2025-11-05",
+                subtasks: [
+                    {id:1, text:"Design Template", done:false},
+                    {id:2, text:"Select fonts", done:false},
+                    {id:3, text:"Create cover page", done:true},
+                    {id:4, text:"Design chart layouts", done:false},
+                    {id:5, text:"Add animations", done:true}
+                ],
+                x: 30, y: 13 
+            },
+            { 
+                id: 104, name: "Pirate Cove", type: "FIELDWORK", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-pirate",
+                difficulty: 6, duration: 4, status: "STARTED", assignee: 2,
+                assignedDate: "2025-10-13", startDate: "2025-10-14", deadline: "2025-10-20",
+                subtasks: [
+                    {id:1, text:"Prepare survey forms", done:false},
+                    {id:2, text:"Interview 10 people", done:false},
+                    {id:3, text:"Take site photos", done:false},
+                    {id:4, text:"Record observations", done:false}
+                ],
+                x: 42, y: 70
+            },
+            { 
+                id: 105, name: "Cloud Sanctuary", type: "REVIEW", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-cloud",
+                difficulty: 4, duration: 2, status: "LOCKED", assignee: 4,
+                assignedDate: "2025-09-20", startDate: "2025-09-21", deadline: "2025-09-22",
+                subtasks: [
+                    {id:1, text:"Peer Review (Session 1)", done:false},
+                    {id:2, text:"Collect feedback forms", done:false},
+                    {id:3, text:"Synthesize AI feedback", done:false}
+                ],
+                x: 14, y: 30 
+            },
+            { 
+                id: 106, name: "Dragon's Lair", type: "FINAL REPORT", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-volcano",
+                difficulty: 10, duration: 10, status: "LOCKED", assignee: 2,
+                assignedDate: "2025-11-02", startDate: "2025-11-02", deadline: "2025-11-05",
+                subtasks: [
+                    {id:1, text:"Compile all sections", done:false},
+                    {id:2, text:"Final Polish (Grammar)", done:false},
+                    {id:3, text:"Check formatting", done:false},
+                    {id:4, text:"Create table of contents", done:false},
+                    {id:5, text:"Export to PDF", done:false},
+                    {id:6, text:"Submit to LMS", done:false}
+                ],
+                x: 50, y: 50 
+            },
+            { 
+                id: 107, name: "Starry Observatory", type: "IDEATION", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-starry",
+                difficulty: 8, duration: 5, 
+                assignedDate: "2024-12-01", startDate: "2024-12-03", deadline: "2024-12-05",
+                status: "FINISHED", assignee: 3, output: "https://docs.google.com/document/d/1EEpjVWF0-v8SvcyhbidA6X6VH1JkhiEZb7wT-3fMe18/edit?usp=sharing", aiRating: "7.5/10",
+                subtasks: [{id:1, text:"Design Template", done:true}],
+                x: 53, y: 15 
+            },
+            { 
+                id: 108, name: "The War Room", type: "STRATEGIC PLANNING", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-water",
+                difficulty: 6, duration: 4, 
+                assignedDate: "2024-9-15", startDate: "2024-9-16", deadline: "2024-9-20",
+                status: "FINISHED", assignee: 1, output: "RESTORED", aiRating: "8/10",
+                subtasks: [{id:1, text:"Analyze reports and build IMC plan", done:true}],
+                x: 80, y: 50 
+            },
+            { 
+                id: 109, name: "Grand Coliseum", type: "PITCHING REHEARSAL", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-coliseum",
+                difficulty: 4, duration: 2, 
+                assignedDate: "2023-11-13", startDate: "2023-11-15", deadline: "2023-11-17",
+                status: "LOCKED", assignee: 2, output: "", aiRating: null,
+                subtasks: [{id:1, text:"Record the process and identify problems", done:true}],
+                x: 80, y: 25 
+            },
+            { 
+                id: 110, name: "Mirror Lake", type: "REFLECTION", 
+                bgImage: IMG_BG_GENERIC, cssClass: "island-lake",
+                difficulty: 10, duration: 10, 
+                assignedDate: "2023-11-18", startDate: "2023-11-18", deadline: "2023-11-19",
+                status: "RESTORED", assignee: 4, output: "", aiRating: null,
+                subtasks: [{id:1, text:"Cross feedbacks", done:true}],
+                x: 60, y: 55
+            }
+        ];
+
+        // --- COMPONENTS ---
+
+        // 1. ORACLE & LEADER RITUAL
+        const OracleScreen = ({ onChoosePath }) => (
+            <div className="flex flex-col items-center justify-center h-screen bg-slate-900 relative">
+                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1519074069444-1ba4fff66d16')] bg-cover opacity-40"></div>
+                <div className="relative z-10 glass-panel p-10 rounded-2xl text-center max-w-2xl border-2 border-rpg-gold shadow-2xl">
+                    <div className="text-6xl mb-6 animate-bounce">🔮</div>
+                    <h1 className="font-rpg text-4xl text-rpg-gold mb-4">THE ORACLE</h1>
+                    <p className="text-xl text-gray-300 mb-8 italic">"Welcome, brave souls. Has your party found its leader yet?"</p>
+                    <div className="flex gap-6 justify-center">
+                        <button onClick={() => onChoosePath('RITUAL')} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-lg text-lg flex items-center gap-2 transition hover:scale-105"><i className="fas fa-users-slash"></i> Vote Leader</button>
+                        <button onClick={() => onChoosePath('APP')} className="bg-slate-700 hover:bg-slate-600 text-white font-bold py-4 px-8 rounded-lg text-lg flex items-center gap-2 transition hover:scale-105 border border-slate-500"><i className="fas fa-crown"></i> Have Leader</button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // 2. LEADER RITUAL (NEW FLOW: Choice -> Meeting -> Analysis -> Vote)
+        const LeaderRitual = ({ onComplete }) => {
+            const [phase, setPhase] = useState('CHOICE'); // Các giai đoạn: CHOICE, MEETING, ANALYSIS, VOTE
+            const [scanProgress, setScanProgress] = useState(0);
+
+            // Mockup hiệu ứng AI Scan trong lúc họp
+            useEffect(() => {
+                if (phase === 'MEETING') {
+                    const timer = setInterval(() => {
+                        setScanProgress(prev => (prev < 100 ? prev + 1 : 100));
+                    }, 100); // 10s là xong buổi họp demo
+                    return () => clearInterval(timer);
+                }
+            }, [phase]);
+
+            // Tự động chuyển qua phân tích khi họp xong
+            useEffect(() => {
+                if (scanProgress === 100 && phase === 'MEETING') {
+                    setTimeout(() => setPhase('ANALYSIS'), 1000);
+                }
+            }, [scanProgress, phase]);
+
+            // Mockup phân tích dữ liệu xong thì qua Vote
+            useEffect(() => {
+                if (phase === 'ANALYSIS') {
+                    setTimeout(() => setPhase('VOTE'), 4000);
+                }
+            }, [phase]);
+
+           // --- GIAI ĐOẠN 1: LỰA CHỌN (Đã fix lỗi CSS) ---
+            if (phase === 'CHOICE') {
+                return (
+                    <div className="h-screen bg-slate-900 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4')] opacity-20 bg-cover"></div>
+                        <div className="z-10 text-center">
+                            <h2 className="text-3xl font-rpg text-rpg-gold mb-2">NO LEADER DETECTED</h2>
+                            <p className="text-gray-300 mb-8 max-w-lg mx-auto">The party needs a leader to proceed. How would you like to organize the Bonding Session?</p>
+                            
+                            <div className="flex gap-6 justify-center">
+                                {/* Nút Online Meeting */}
+                                <button onClick={() => setPhase('MEETING')} className="group relative bg-blue-900/80 hover:bg-blue-800 border-2 border-blue-500 p-8 rounded-xl w-64 transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50">
+                                    <div className="text-5xl mb-4 group-hover:animate-bounce">🌐</div>
+                                    <h3 className="font-bold text-xl text-blue-300 mb-2">ONLINE MEETING</h3>
+                                    <p className="text-xs text-gray-400">AI will host games & track interactions via Camera/Mic.</p>
+                                    <div className="mt-4 text-xs font-mono text-green-400 bg-black/50 py-1 rounded">AI Tracking: ON</div>
+                                </button>
+
+                                {/* Nút Offline Coffee */}
+                                <button onClick={() => alert("Chức năng Offline chưa hỗ trợ demo này, hãy chọn Online nha!")} className="group bg-slate-800/80 hover:bg-slate-700 border-2 border-gray-600 p-8 rounded-xl w-64 transition-all grayscale opacity-70 hover:opacity-100">
+                                    <div className="text-5xl mb-4">☕</div>
+                                    <h3 className="font-bold text-xl text-gray-300 mb-2">OFFLINE COFFEE</h3>
+                                    <p className="text-xs text-gray-400">Meet at a coffee shop. Manual input required later.</p>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // --- GIAI ĐOẠN 2: HỌP ONLINE & AI TRACKING (Đã fix lỗi Scroll triệt để) ---
+            if (phase === 'MEETING') {
+                return (
+                    // Thêm overflow-hidden ở đây để chặn scroll của cả trang web
+                    <div className="h-screen bg-black flex flex-col p-4 overflow-hidden">
+                        {/* Header */}
+                        <div className="flex justify-between items-center mb-4 border-b border-gray-800 pb-2 flex-shrink-0">
+                            <div className="flex items-center gap-2">
+                                <span className="w-3 h-3 bg-red-500 rounded-full animate-ping"></span>
+                                <span className="font-mono text-red-500 font-bold">LIVE RECORDING</span>
+                            </div>
+                            <div className="font-mono text-green-500 text-sm">AI SYSTEM: ANALYZING FACIAL EXPRESSIONS & VOICE TONES... {scanProgress}%</div>
+                        </div>
+
+                        {/* QUAN TRỌNG: Thêm min-h-0 để Flexbox biết điểm dừng */}
+                        <div className="flex-1 grid grid-cols-4 gap-4 min-h-0">
+                            {/* Main Video Area */}
+                            {/* Thêm h-full để nó giãn hết chiều cao cha, và overflow-y-auto để cuộn */}
+                            <div className="col-span-3 grid grid-cols-2 gap-4 bg-slate-900 p-4 rounded-xl relative overflow-y-auto h-full">
+                                {/* Grid Video Mockup */}
+                                {[
+                                    {name: "You (Wizard)", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?fit=crop&w=300&h=300"},
+                                    {name: "Minh (Bard)", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fit=crop&w=300&h=300", speaking: true},
+                                    {name: "Lan (Architect)", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?fit=crop&w=300&h=300"},
+                                    {name: "Hùng (Warrior)", img: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?fit=crop&w=300&h=300"}
+                                ].map((u, i) => (
+                                    // Thêm min-h-[200px] để ô video không bị bẹp
+                                    <div key={i} className={`relative rounded-lg overflow-hidden border-2 min-h-[200px] ${u.speaking ? 'border-green-500 shadow-lg shadow-green-500/50' : 'border-gray-700'}`}>
+                                        <img src={u.img} className="w-full h-full object-cover opacity-80" />
+                                        <div className="absolute bottom-2 left-2 bg-black/70 px-2 py-1 rounded text-xs text-white font-bold">{u.name}</div>
+                                        {/* AI Tracking Overlay */}
+                                        <div className="absolute top-4 right-4 border border-green-500/50 w-16 h-16 rounded opacity-50"></div>
+                                        <div className="absolute top-2 right-2 text-[8px] text-green-400 font-mono">
+                                            Mood: {['Focused', 'Excited', 'Thinking'][i%3]}<br/>
+                                            Engagement: {85 + i}%
+                                        </div>
+                                    </div>
+                                ))}
+                                
+                                {/* AI Scanning Line Overlay */}
+                                <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-green-500/10 to-transparent h-[10%] w-full animate-[float_3s_linear_infinite]" style={{top: `${scanProgress}%`}}></div>
+                            </div>
+
+                            {/* Sidebar: Suggested Games */}
+                            <div className="col-span-1 glass-panel p-4 rounded-xl flex flex-col h-full overflow-y-auto">
+                                <h3 className="text-rpg-gold font-bold mb-4 text-center border-b border-gray-600 pb-2">AI SUGGESTIONS</h3>
+                                <div className="space-y-4 flex-1">
+                                    <div className="bg-purple-900/40 p-3 rounded border border-purple-500/50">
+                                        <div className="text-xs text-purple-300 font-bold mb-1">ICE BREAKER</div>
+                                        <div className="font-bold">Two Truths & A Lie</div>
+                                        <p className="text-[10px] text-gray-400 mt-1">Reveal: Logical thinking & Deception skills.</p>
+                                    </div>
+                                    <div className="bg-blue-900/40 p-3 rounded border border-blue-500/50">
+                                        <div className="text-xs text-blue-300 font-bold mb-1">TEAMWORK</div>
+                                        <div className="font-bold">Escape Room (Virtual)</div>
+                                        <p className="text-[10px] text-gray-400 mt-1">Reveal: Problem solving & Leadership.</p>
+                                    </div>
+                                    <div className="mt-auto bg-green-900/20 p-3 rounded border border-green-500 text-center">
+                                        <div className="text-green-500 text-xs animate-pulse">AI is recording data...</div>
+                                    </div>
+                                </div>
+                                <button onClick={() => setScanProgress(100)} className="mt-4 bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded w-full flex-shrink-0">End Meeting</button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // --- GIAI ĐOẠN 3: AI PHÂN TÍCH (Transition) ---
+            if (phase === 'ANALYSIS') {
+                return (
+                    <div className="h-screen bg-slate-900 flex flex-col items-center justify-center">
+                        <div className="w-24 h-24 border-t-4 border-rpg-gold rounded-full animate-spin mb-6"></div>
+                        <h2 className="text-2xl font-rpg text-green-400 animate-pulse">AI PROCESSING DATA...</h2>
+                        <div className="mt-4 font-mono text-gray-400 text-sm space-y-1 text-center">
+                            <p>Analyzing voice dominance...</p>
+                            <p>Calculating emotional intelligence score...</p>
+                            <p>Identifying leadership traits...</p>
+                            <p className="text-rpg-gold mt-2">Found 2 potential candidates.</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            // --- GIAI ĐOẠN 4: KẾT QUẢ VOTE (Code cũ của bạn) ---
+            if (phase === 'VOTE') {
+                return (
+                    <div className="h-screen bg-slate-900 flex flex-col items-center justify-center p-4">
+                        <div className="glass-panel p-8 rounded-xl text-center max-w-lg border border-slate-700 shadow-2xl bg-slate-800">
+                            <div className="flex flex-col items-center mb-4">
+                                <span className="text-4xl mb-2">🗳️</span>
+                                <h2 className="text-2xl font-bold text-green-500 uppercase tracking-wide">VOTE FOR LEADER</h2>
+                            </div>
+                            <p className="text-gray-400 mb-6 text-sm">AI has analyzed data from the Bonding Session...</p>
+                            
+                            {/* Kết quả sau khi phân tích */}
+                            <div className="bg-slate-700/50 p-6 rounded-lg mb-6 text-left border border-rpg-gold relative">
+                                <div className="absolute -top-3 right-4 bg-rpg-gold text-black text-[10px] font-bold px-2 py-1 rounded">HIGHEST SCORE</div>
+                                <div className="font-bold text-rpg-gold text-lg mb-2">🏆 The top 1 Candidate is: MINH</div>
+                                <div className="text-sm text-gray-200">
+                                    <strong>AI Analysis:</strong> During the bonding session game (Escape Room), Minh showed great listening skills, harmonious coordination with other members, and seemed to be logical in thinking and organizing tasks.
+                                </div>
+                                <div className="mt-3 pt-3 border-t border-gray-600 text-xs text-gray-400">
+                                    Runner-up: <strong>Lan</strong> (Lan did propose a good number of creative ideas, but she showed less assertive attitude when making decisions in the Escape Room session).
+                                </div>
+                            </div>
+                            
+                            <button onClick={onComplete} className="bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-3 px-8 rounded-lg w-full transition transform hover:scale-105 shadow-lg">
+                                Agree to Vote for Minh
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+        };
+        // --- COMPONENT MỚI: TIME MATRIX (FULL WEEK 8h-22h) ---
+        // --- 1. COMPONENT: TIME MATRIX (DRAGGABLE - WHEN2MEET STYLE) ---
+        const TimeMatrix = ({ onNext }) => {
+            const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+            const startHour = 8;
+            const endHour = 22;
+            const hours = Array.from({length: endHour - startHour + 1}, (_, i) => i + startHour);
+
+            // 1. Dữ liệu nền (Giả lập bạn bè đã vote trước)
+            // Dùng useMemo để nó không bị random lại mỗi lần bà click chuột
+            const baseData = React.useMemo(() => {
+                return hours.map(h => {
+                    return days.map((d, i) => {
+                        // Random từ 0 đến 3 người đã chọn trước
+                        let val = (i >= 5 || h >= 19) ? Math.floor(Math.random() * 3) + 1 : Math.floor(Math.random() * 3);
+                        return val; 
+                    });
+                });
+            }, []);
+
+            // 2. State lưu lịch của CHÍNH BÀ (User Vote)
+            const [myVotes, setMyVotes] = useState(
+                Array(hours.length).fill().map(() => Array(days.length).fill(false))
+            );
+            const [isDragging, setIsDragging] = useState(false);
+            const [dragMode, setDragMode] = useState(true); // True = Chọn, False = Bỏ chọn
+
+            // 3. Xử lý sự kiện kéo chuột
+            const handleMouseDown = (hIdx, dIdx, e) => {
+                e.preventDefault(); // Ngăn chọn văn bản
+                setIsDragging(true);
+                const newMode = !myVotes[hIdx][dIdx]; // Nếu ô đó đang tắt -> Bật (và ngược lại)
+                setDragMode(newMode);
+                updateVote(hIdx, dIdx, newMode);
+            };
+
+            const handleMouseEnter = (hIdx, dIdx) => {
+                if (isDragging) {
+                    updateVote(hIdx, dIdx, dragMode);
+                }
+            };
+
+            const handleMouseUp = () => {
+                setIsDragging(false);
+            };
+
+            const updateVote = (hIdx, dIdx, status) => {
+                const newVotes = [...myVotes];
+                newVotes[hIdx] = [...newVotes[hIdx]]; // Copy row để ko mutate state trực tiếp
+                newVotes[hIdx][dIdx] = status;
+                setMyVotes(newVotes);
+            };
+
+            // 4. Tính màu sắc (Cộng dồn vote của bà vào dữ liệu nền)
+            const getCellColor = (baseVal, isSelected) => {
+                const totalScore = baseVal + (isSelected ? 1 : 0); // Max = 3 + 1 = 4
+                
+                if (totalScore === 0) return "bg-slate-800 border-slate-700"; // Không ai rảnh
+                if (totalScore === 1) return "bg-green-900/40 border-green-900"; 
+                if (totalScore === 2) return "bg-green-700/60 border-green-700";
+                if (totalScore === 3) return "bg-green-500 border-green-500 text-black";
+                return "bg-green-400 border-white shadow-[0_0_10px_#4ade80] z-10"; // 4/4 (Full team)
+            };
+
+            // Gắn sự kiện nhả chuột ra toàn màn hình để tránh bị kẹt khi kéo ra ngoài bảng
+            useEffect(() => {
+                window.addEventListener('mouseup', handleMouseUp);
+                return () => window.removeEventListener('mouseup', handleMouseUp);
+            }, []);
+
+            return (
+                <div className="glass-panel p-6 rounded-xl max-w-6xl mx-auto mb-6 animate-fade-in select-none">
+                    <div className="flex justify-between items-end mb-4">
+                        <div>
+                            <h3 className="text-xl font-rpg text-rpg-gold mb-1">AVAILABILITY HEATMAP</h3>
+                            <p className="text-gray-400 text-xs">
+                                <i className="fas fa-hand-pointer text-blue-400"></i> <strong>Demo:</strong> Click and drag to add YOUR availability.
+                            </p>
+                        </div>
+                        <div className="flex gap-3 text-[10px] items-center">
+                            <span className="flex items-center gap-1"><div className="w-3 h-3 bg-slate-800 border border-slate-600"></div> 0/4</span>
+                            <span className="flex items-center gap-1"><div className="w-3 h-3 bg-green-900/40"></div> 1/4</span>
+                            <span className="flex items-center gap-1"><div className="w-3 h-3 bg-green-500"></div> 3/4</span>
+                            <span className="flex items-center gap-1"><div className="w-3 h-3 bg-green-400 border border-white shadow-[0_0_5px_#4ade80]"></div> 4/4 (Best)</span>
+                        </div>
+                    </div>
+                    
+                    <div className="overflow-x-auto overflow-y-auto max-h-[400px] border border-slate-700 rounded-lg pr-2 custom-scrollbar cursor-crosshair">
+                        <div className="min-w-[700px] grid grid-cols-8 gap-[1px] font-mono text-xs bg-slate-900 p-2">
+                            
+                            <div className="sticky top-0 z-20 bg-slate-900 p-2 border-b border-slate-600"></div>
+                            {days.map(d => (
+                                <div key={d} className="sticky top-0 z-20 bg-slate-900 text-center font-bold text-blue-300 py-3 border-b border-slate-600 shadow-md">{d}</div>
+                            ))}
+
+                            {hours.map((h, hIdx) => (
+                                <React.Fragment key={h}>
+                                    <div className="sticky left-0 z-10 bg-slate-900 py-2 text-right text-gray-500 font-bold pr-3 border-r border-slate-700 flex items-center justify-end shadow-md">
+                                        {h}:00
+                                    </div>
+
+                                    {baseData[hIdx].map((baseVal, dIdx) => {
+                                        const isSelected = myVotes[hIdx][dIdx];
+                                        const total = baseVal + (isSelected ? 1 : 0);
+                                        return (
+                                            <div 
+                                                key={`${days[dIdx]}-${h}`}
+                                                onMouseDown={(e) => handleMouseDown(hIdx, dIdx, e)}
+                                                onMouseEnter={() => handleMouseEnter(hIdx, dIdx)}
+                                                className={`h-8 rounded-sm flex items-center justify-center transition-colors duration-100 border ${getCellColor(baseVal, isSelected)}`}
+                                                title={`User Vote: ${isSelected ? 'Yes' : 'No'} | Total: ${total}/4`}
+                                            >
+                                                {/* Hiển thị dấu tích nếu mình đã chọn */}
+                                                {isSelected && <i className="fas fa-check text-[8px] text-white opacity-50"></i>}
+                                            </div>
+                                        );
+                                    })}
+                                </React.Fragment>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex justify-center mt-6">
+                        <button onClick={onNext} className="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded font-bold animate-pulse shadow-lg flex items-center gap-2 transform transition hover:scale-105">
+                            <i className="fas fa-magic"></i> AI Analyze My Selection
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+        // --- COMPONENT: OFFLINE PREPARATION (Checklist đi họp) ---
+        const OfflinePrepCard = ({ onConfirm, onBack }) => (
+            <div className="glass-panel p-8 rounded-xl max-w-2xl mx-auto border-2 border-rpg-gold/50 relative">
+                {/* Trang trí cái đinh ghim ở trên cho giống bảng thông báo */}
+                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-rpg-gold text-black font-bold px-6 py-2 rounded shadow-lg font-rpg border-2 border-white text-center whitespace-nowrap min-w-[200px]">
+                    OFFLINE RAID PROTOCOL
+                </div>
+                
+                <div className="mt-6 space-y-6">
+                    <div className="text-center">
+                        <div className="text-5xl mb-2 animate-bounce">☕</div>
+                        <h3 className="text-2xl font-bold text-yellow-500 font-rpg">LOCATION: THE GUILD COFFEE</h3>
+                        <p className="text-gray-400 text-sm font-mono">Table reserved under "Team UniQuest" - 14:00 PM</p>
+                    </div>
+
+                    <div className="bg-slate-800/80 p-5 rounded-lg border border-gray-600">
+                        <h4 className="font-bold text-blue-300 mb-3 uppercase text-xs border-b border-gray-600 pb-2 flex justify-between">
+                            <span><i className="fas fa-clipboard-check"></i> PREPARATION CRITERIA</span>
+                            <span className="text-gray-500">Required for efficiency</span>
+                        </h4>
+                        
+                        <ul className="space-y-3 text-sm text-gray-300">
+                            <li className="flex items-start gap-3">
+                                <div className="mt-1 text-green-500"><i className="fas fa-laptop"></i></div>
+                                <div>
+                                    <strong className="text-white">Equipment:</strong> Laptop/Tablet fully charged (100%).
+                                    <div className="text-[10px] text-gray-500">Shop may have limited power outlets.</div>
+                                </div>
+                            </li>
+                            <li className="flex items-start gap-3">
+                                <div className="mt-1 text-purple-500"><i className="fas fa-file-alt"></i></div>
+                                <div>
+                                    <strong className="text-white">Materials:</strong> Bring sketches & hard copies.
+                                    <div className="text-[10px] text-gray-500">Easier to mark/draw on paper during brainstorming.</div>
+                                </div>
+                            </li>
+                            <li className="flex items-start gap-3">
+                                <div className="mt-1 text-yellow-500"><i className="fas fa-brain"></i></div>
+                                <div>
+                                    <strong className="text-white">Mindset:</strong> Prepare 3 key feedbacks for each member.
+                                    <div className="text-[10px] text-gray-500">Don't come empty-handed. Be constructive.</div>
+                                </div>
+                            </li>
+                            <li className="flex items-start gap-3">
+                                <div className="mt-1 text-red-500"><i className="fas fa-coins"></i></div>
+                                <div>
+                                    <strong className="text-white">Resources:</strong> ~50k Gold (VND) for potions (drinks).
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div className="text-xs text-center text-gray-500 italic bg-black/30 p-2 rounded">
+                        "Offline meetings grant <strong>+20% Bonding EXP</strong> but consume <strong>Travel Stamina</strong>."
+                    </div>
+
+                    <div className="flex gap-4">
+                        <button onClick={onBack} className="w-1/3 bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 rounded">Back</button>
+                        <button onClick={onConfirm} className="w-2/3 bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 text-black font-bold py-3 rounded shadow-lg transform transition hover:scale-105">
+                            <i className="fas fa-check-circle"></i> I'm Ready! Check-in
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+
+        // 3. MAIN APP
+        const MainApp = () => {
+            const [view, setView] = useState('MAP'); 
+            const [activeQuestId, setActiveQuestId] = useState(null);
+            const [quests, setQuests] = useState(INITIAL_QUESTS);
+            const [members, setMembers] = useState(MEMBERS_DATA);
+            const [activeMemberId, setActiveMemberId] = useState(1);
+            const [reviewPhase, setReviewPhase] = useState('BOOKING');
+            const [meetingLog, setMeetingLog] = useState([]);
+            const [privateFeedback, setPrivateFeedback] = useState("");
+
+            const activeQuest = quests.find(q => q.id === activeQuestId);
+
+            // --- QUIZ & LOGIC ---
+            const takePersonalityQuiz = () => alert("Starting AI Personality Quiz... (Simulation)\nResults Updated!");
+            
+            const handleAssign = (questId, memberId) => {
+                const quest = quests.find(q => q.id === questId);
+                const member = members.find(m => m.id === memberId);
+                const damage = Math.round((quest.difficulty * quest.duration * 5) / member.level);
+                if (member.hp - damage <= 0) {
+                    alert(`⚠️ CANNOT ASSIGN! ${member.name} will be exhausted!`);
+                    return;
+                }
+                const updatedQuests = quests.map(q => q.id === questId ? {...q, assignee: memberId, status: "NOT_STARTED", assignedDate: new Date().toISOString().split('T')[0]} : q);
+                const updatedMembers = members.map(m => m.id === memberId ? {...m, hp: m.hp - damage} : m);
+                setQuests(updatedQuests);
+                setMembers(updatedMembers);
+            };
+
+            const handleStatusChange = (newStatus) => {
+                const updatedQuests = quests.map(q => q.id === activeQuestId ? {...q, status: newStatus} : q);
+                setQuests(updatedQuests);
+            };
+
+            const handleUpdateOutput = (val) => {
+                const updatedQuests = quests.map(q => q.id === activeQuestId ? {...q, output: val} : q);
+                setQuests(updatedQuests);
+            };
+
+            const handleAiReview = () => {
+                const rating = Math.floor(Math.random() * 3) + 7;
+                const feedback = `**Overall Score:** ${rating}/10\n**Strengths:** Good structure.\n**Weaknesses:** Needs more data.`;
+                const updatedQuests = quests.map(q => q.id === activeQuestId ? {...q, aiRating: {score: rating, comment: feedback}} : q);
+                setQuests(updatedQuests);
+            };
+
+            // --- PEER REVIEW LOGIC ---
+            const simulateLiveSession = () => {
+                const newLog = [
+                    { time: "10:00", speaker: "AI Supervisor", type: "system", text: "Session Started. Monitoring for constructive feedback..." },
+                    { time: "10:02", speaker: "Hùng", type: "user", text: "Tiến độ hơi chậm.", sentiment: "neutral" },
+                    { time: "10:03", speaker: "AI Assistant", type: "ai", text: "Gợi ý cho Hùng: Hãy nói cụ thể phần nào chậm và đề xuất giải pháp.", sentiment: "positive" },
+                    { time: "10:05", speaker: "Lan", type: "user", text: "Tôi gặp khó ở phần design.", sentiment: "neutral" }
+                ];
+                setMeetingLog(newLog);
+                setReviewPhase('LIVE');
+            };
+
+            const submitPrivateFeedback = () => {
+                alert("Private feedback submitted anonymously.");
+                setPrivateFeedback("");
+            };
+
+            const generateSummary = () => {
+                setReviewPhase('REPORT');
+            };
+            // --- LOGIC XẾP HẠNG & THƯỞNG PHẠT ---
+            const [rankingResults, setRankingResults] = useState(null);
+
+            const handleFinalizeRanking = () => {
+                // 1. Giả lập tính điểm (Logic thực tế sẽ phức tạp hơn)
+                // Minh: Top 1 (Winner), Lan: Chót (Loser - ví dụ thôi nha)
+                const newMembers = members.map(m => {
+                    let newM = { ...m };
+                    
+                    if (m.name.includes("Minh")) {
+                        // WINNER
+                        newM.exp += 500; // Tăng EXP
+                        newM.badges = [...newM.badges, "MVP Task 1 🏆"]; // Thêm huy hiệu
+                        newM.ranking = 1;
+                        newM.performance = { score: 9.5, comment: "Excellent output & communication!" };
+                    } else if (m.name.includes("Lan")) {
+                        // LOSER
+                        newM.hp = Math.max(0, newM.hp - 20); // Trừ máu
+                        newM.exp = Math.max(0, newM.exp - 100); // Trừ EXP
+                        newM.badges = [...newM.badges, "Lagging Behind ⚠️"]; // Mark of Shame
+                        newM.ranking = 4;
+                        newM.performance = { score: 6.0, comment: "Missed internal deadline." };
+                    } else {
+                        // OTHERS
+                        newM.exp += 100; // Tăng nhẹ
+                        newM.ranking = m.name.includes("You") ? 2 : 3;
+                        newM.performance = { score: 8.0, comment: "Good job." };
+                    }
+                    return newM;
+                });
+
+                // Sort theo ranking
+                const sorted = [...newMembers].sort((a, b) => a.ranking - b.ranking);
+                
+                setMembers(newMembers); // Cập nhật lại state chính của App
+                setRankingResults(sorted); // Lưu kết quả để hiển thị
+                setReviewPhase('RANKING'); // Chuyển sang màn hình Ranking
+            };
+
+            // --- VIEWS ---
+
+            const MapView = () => {
+                // Tạo đường dẫn SVG tự động nối các điểm Quest lại với nhau
+                const generatePath = () => {
+                    if (quests.length === 0) return "";
+                    // Bắt đầu từ điểm đầu tiên
+                    let d = `M ${quests[0].x} ${quests[0].y}`;
+                    // Nối tới các điểm tiếp theo
+                    for (let i = 1; i < quests.length; i++) {
+                        d += ` L ${quests[i].x} ${quests[i].y}`;
+                    }
+                    return d;
+                };
+
+                return (
+                    <div className="relative w-full h-full bg-slate-900 overflow-hidden">
+                        {/* Background Image */}
+                        <div className="absolute inset-0 bg-cover bg-center opacity-50 transition-all duration-500" 
+                             style={{backgroundImage: `url('${activeQuest ? activeQuest.bgImage : IMG_BG_MAIN}')`}}></div>
+                        
+                        <div className="relative z-10 w-full h-full p-10">
+                            {/* DYNAMIC SVG PATH (Tự động vẽ) */}
+                            <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                {/* Đường viền sáng (Glow effect) */}
+                                <path d={generatePath()} stroke="#fbbf24" strokeWidth="0.5" strokeDasharray="1 1" fill="none" className="opacity-50 blur-[2px]" />
+                                {/* Đường chính đứt khúc */}
+                                <path d={generatePath()} stroke="#fbbf24" strokeWidth="0.3" strokeDasharray="1 1" fill="none" className="animate-pulse" /> 
+                            </svg>
+
+                            {quests.map((q, idx) => (
+                                <div key={q.id} 
+                                    className={`absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center island-container z-20 ${q.status !== 'LOCKED' ? (idx%2===0 ? 'animate-float' : 'animate-float-delay') : 'grayscale opacity-70'}`}
+                                    style={{ left: `${q.x}%`, top: `${q.y}%` }}
+                                    onClick={() => { setActiveQuestId(q.id); setView('QUEST_DETAIL'); }}
+                                >
+                                    {q.status === 'ONGOING' && <div className="pulse-ring"></div>}
+                                    
+                                    {/* Icon Đảo */}
+                                    <div className={`island-icon ${q.cssClass} w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24`}></div>
+                                    
+                                    {/* Tên Đảo (Style Pixel Art) */}
+                                    <div className="mt-2 bg-black/80 px-2 py-1 rounded text-[8px] md:text-[10px] font-bold text-white uppercase border border-rpg-gold shadow-lg whitespace-nowrap z-30 hover:scale-110 transition-transform">
+                                        {q.name}
+                                    </div>
+                                    
+                                    {/* Status Badge */}
+                                    <div className={`text-[8px] mt-1 px-2 rounded font-bold text-white ${q.status==='ONGOING'?'bg-yellow-600':q.status==='COMPLETED'?'bg-green-600':'bg-gray-600'}`}>
+                                        {q.status}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            };
+
+            // 3. PEER REVIEW VIEW 
+            const PeerReviewView = () => {
+                // State quản lý các bước nhỏ trong giai đoạn BOOKING
+                const [subPhase, setSubPhase] = useState('AVAILABILITY'); 
+
+                return (
+                    <div className="w-full h-full overflow-y-auto bg-slate-900 p-8 text-white">
+                        <h2 className="text-3xl font-rpg text-rpg-gold mb-6 flex items-center gap-3">
+                            <i className="fas fa-users-cog"></i> Peer Review & Sharing
+                        </h2>
+                        
+                        {/* =====================================================================================
+                           PHẦN 1: BOOKING FLOW (Lấy từ CODE SẮP LỊCH - Mới & Xịn) 
+                           ===================================================================================== */}
+                        {reviewPhase === 'BOOKING' && (
+                            <>
+                                {/* BƯỚC 1: XEM LỊCH (WHEN2MEET) */}
+                                {subPhase === 'AVAILABILITY' && (
+                                    <TimeMatrix onNext={() => setSubPhase('VOTING')} />
+                                )}
+
+                                {/* BƯỚC 2: VOTE CHỐT NGÀY */}
+                                {subPhase === 'VOTING' && (
+                                    <div className="glass-panel p-8 rounded-xl max-w-4xl mx-auto text-center animate-fade-in">
+                                        <button onClick={() => setSubPhase('AVAILABILITY')} className="float-left text-gray-500 hover:text-white"><i className="fas fa-arrow-left"></i> Back</button>
+                                        <h3 className="text-xl font-bold mb-4 clear-both">Finalizing Meeting Time</h3>
+                                        <p className="text-gray-400 mb-8">AI generated top options based on the Availability Heatmap.</p>
+                                        
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                            <button className="p-6 bg-slate-800 border border-slate-600 rounded-xl hover:border-rpg-gold text-left transition hover:bg-slate-700">
+                                                <div className="font-bold text-rpg-gold text-lg">Friday, 20/10</div>
+                                                <div className="text-sm text-gray-300">20:00 - 21:00</div>
+                                                <div className="text-xs text-green-400 mt-3 font-mono">3 Votes</div>
+                                            </button>
+                                            <button className="p-6 bg-slate-800 border-2 border-rpg-gold bg-blue-900/20 rounded-xl text-left relative transform scale-105 shadow-lg">
+                                                <div className="absolute -top-3 -right-3 text-yellow-500 text-2xl bg-slate-900 rounded-full"><i className="fas fa-check-circle"></i></div>
+                                                <div className="font-bold text-rpg-gold text-lg">Saturday, 21/10</div>
+                                                <div className="text-sm text-gray-300">14:00 - 15:00</div>
+                                                <div className="text-xs text-green-400 mt-3 font-mono font-bold">4 Votes (Winner)</div>
+                                            </button>
+                                            <button className="p-6 bg-slate-800 border border-slate-600 rounded-xl hover:border-rpg-gold text-left transition hover:bg-slate-700">
+                                                <div className="font-bold text-rpg-gold text-lg">Sunday, 22/10</div>
+                                                <div className="text-sm text-gray-300">09:00 - 10:00</div>
+                                                <div className="text-xs text-green-400 mt-3 font-mono">1 Vote</div>
+                                            </button>
+                                        </div>
+
+                                        <button onClick={() => setSubPhase('MODE_SELECT')} className="bg-blue-600 hover:bg-blue-500 px-8 py-3 rounded font-bold shadow-lg animate-pulse text-white">
+                                            Confirm Time & Select Mode
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* BƯỚC 3: CHỌN MODE (ONLINE/OFFLINE) */}
+                                {subPhase === 'MODE_SELECT' && (
+                                    <div className="glass-panel p-10 rounded-xl max-w-3xl mx-auto text-center animate-fade-in">
+                                        <button onClick={() => setSubPhase('VOTING')} className="float-left text-gray-500 hover:text-white"><i className="fas fa-arrow-left"></i> Back</button>
+                                        <h3 className="text-2xl font-rpg text-white mb-8 clear-both">SELECT MEETING MODE</h3>
+                                        
+                                        <div className="grid grid-cols-2 gap-8">
+                                            {/* Nút Online */}
+                                            <button onClick={() => setReviewPhase('LIVE')} className="group bg-slate-800 border-2 border-blue-500/50 p-8 rounded-xl hover:bg-blue-900/20 hover:border-blue-400 transition-all hover:scale-105">
+                                                <div className="text-5xl mb-4 group-hover:animate-bounce">🌐</div>
+                                                <div className="font-bold text-blue-400 text-xl">ONLINE ROOM</div>
+                                                <div className="text-sm text-gray-400 mt-2">Discord / Google Meet</div>
+                                                <div className="text-[10px] text-green-500 mt-2 font-mono bg-black/40 py-1 rounded">AI Tracking Supported</div>
+                                            </button>
+
+                                            {/* Nút Offline */}
+                                            <button onClick={() => setSubPhase('OFFLINE_PREP')} className="group bg-slate-800 border-2 border-yellow-500/50 p-8 rounded-xl hover:bg-yellow-900/20 hover:border-yellow-400 transition-all hover:scale-105">
+                                                <div className="text-5xl mb-4 group-hover:rotate-12 transition">☕</div>
+                                                <div className="font-bold text-yellow-400 text-xl">OFFLINE CAFE</div>
+                                                <div className="text-sm text-gray-400 mt-2">Face-to-face Bonding</div>
+                                                <div className="text-[10px] text-yellow-600 mt-2 font-mono bg-black/40 py-1 rounded">Requires Preparation</div>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* BƯỚC 4: CHECKLIST OFFLINE (Sớ Táo Quân) */}
+                                {subPhase === 'OFFLINE_PREP' && (
+                                    <OfflinePrepCard 
+                                        onBack={() => setSubPhase('MODE_SELECT')}
+                                        onConfirm={() => {
+                                            alert("Checked in successfully! Starting session..."); 
+                                            setReviewPhase('LIVE'); 
+                                        }} 
+                                    />
+                                )}
+                            </>
+                        )}
+
+                        {/* =====================================================================================
+                           PHẦN 2: LIVE SESSION (Lấy từ CODE XẾP HẠNG - Đầy đủ tính năng) 
+                           ===================================================================================== */}
+                        {reviewPhase === 'LIVE' && (
+                            <div className="grid grid-cols-3 gap-6 h-[80%] animate-fade-in">
+                                <div className="col-span-2 glass-panel p-4 rounded-xl flex flex-col">
+                                    <div className="flex-1 bg-black/50 rounded mb-4 flex items-center justify-center relative overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2" className="absolute inset-0 w-full h-full object-cover opacity-50" />
+                                        <div className="relative z-10 text-center">
+                                            <div className="text-2xl font-bold mb-2">LIVE SHARING SESSION</div>
+                                            <div className="text-red-500 font-bold flex items-center justify-center gap-2"><span className="w-3 h-3 bg-red-500 rounded-full animate-ping"></span> REC</div>
+                                        </div>
+                                    </div>
+                                    <div className="h-16 flex justify-center gap-4">
+                                        <button className="w-12 h-12 rounded-full bg-slate-700 hover:bg-slate-600"><i className="fas fa-microphone-slash"></i></button>
+                                        <button className="w-12 h-12 rounded-full bg-slate-700 hover:bg-slate-600"><i className="fas fa-video"></i></button>
+                                        <button onClick={generateSummary} className="px-6 h-12 rounded-full bg-red-600 hover:bg-red-500 font-bold">End & Summarize</button>
+                                    </div>
+                                </div>
+                                <div className="col-span-1 glass-panel p-4 rounded-xl flex flex-col">
+                                    <div className="border-b border-gray-700 pb-2 mb-2 flex justify-between items-center">
+                                        <span className="font-bold text-purple-400"><i className="fas fa-robot"></i> AI Supervisor</span>
+                                        <span className="text-xs bg-green-900 text-green-400 px-2 py-1 rounded">Active</span>
+                                    </div>
+                                    <div className="flex-1 overflow-y-auto space-y-3 text-sm">
+                                        {meetingLog.map((log, i) => (
+                                            <div key={i} className={`p-2 rounded ${log.type==='ai'?'bg-purple-900/30 border border-purple-500': log.type==='system'?'text-gray-500 italic':'bg-slate-800'}`}>
+                                                <div className="font-bold text-xs mb-1 flex justify-between"><span>{log.speaker}</span><span className="opacity-50">{log.time}</span></div>
+                                                <div className={log.sentiment === 'negative' ? 'text-red-300' : 'text-gray-200'}>{log.text}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-4 pt-4 border-t border-gray-700">
+                                        <div className="text-xs font-bold text-gray-400 mb-2">PRIVATE FEEDBACK (Anonymous)</div>
+                                        <input value={privateFeedback} onChange={(e) => setPrivateFeedback(e.target.value)} className="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs mb-2" placeholder="Send private feedback for AI..." />
+                                        <button onClick={submitPrivateFeedback} className="w-full bg-slate-700 hover:bg-slate-600 text-xs py-1 rounded">Gửi</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* =====================================================================================
+                           PHẦN 3: REPORT (Lấy từ CODE XẾP HẠNG - Đầy đủ tính năng) 
+                           ===================================================================================== */}
+                        {reviewPhase === 'REPORT' && (
+                            <div className="glass-panel p-8 rounded-xl max-w-4xl mx-auto animate-fade-in">
+                                <h3 className="text-2xl font-bold text-rpg-gold mb-6 text-center">FEEDBACK SUMMARY</h3>
+                                <div className="grid grid-cols-2 gap-8 mb-8">
+                                    <div className="bg-slate-800 p-4 rounded-lg">
+                                        <h4 className="font-bold text-purple-400 mb-3">AI Analysis (Real-time)</h4>
+                                        <ul className="text-sm space-y-2 text-gray-300">
+                                            <li>• <strong>Atmosphere:</strong> Positive and joyful, the members were open.</li>
+                                            <li>• <strong>Main problem:</strong> The designing progress was slow and there was no consistency between the ideas.</li>
+                                            <li>• <strong>Action needed:</strong> Lan needs further assistance in designing.</li>
+                                        </ul>
+                                    </div>
+                                    <div className="bg-slate-800 p-4 rounded-lg">
+                                        <h4 className="font-bold text-blue-400 mb-3">Anonymous Feedback</h4>
+                                        <div className="space-y-2">
+                                            <div className="text-sm border-l-2 border-green-500 pl-2">
+                                                <div className="font-bold">To Lan:</div>
+                                                <div className="text-gray-400">"Your working attitude was great and you did a great job in proposing creative ideas, however, the output should be updated regularly for other members to check up."</div>
+                                            </div>
+                                            <div className="text-sm border-l-2 border-green-500 pl-2">
+                                                <div className="font-bold">To Hùng:</div>
+                                                <div className="text-gray-400">"I know you had to deal with a great amount of tasks from many departments but this group project was also important. I just feel like you didn't devote much in collecting data as the outcome was slower than expected."</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="text-center">
+                                    <button onClick={handleFinalizeRanking} className="bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 px-8 py-3 rounded text-black font-bold shadow-lg transform transition hover:scale-105">
+                                        <i className="fas fa-trophy mr-2"></i> Finalize & View Rankings
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* =====================================================================================
+                           PHẦN 4: RANKING & REWARDS (Lấy từ CODE XẾP HẠNG - Cột chia 3 chuẩn xịn) 
+                           ===================================================================================== */}
+                        {reviewPhase === 'RANKING' && rankingResults && (
+                            <div className="max-w-4xl mx-auto animate-fade-in">
+                                <h2 className="text-4xl font-rpg text-center text-rpg-gold mb-2 animate-bounce">🏆 MISSION COMPLETE 🏆</h2>
+                                <p className="text-center text-gray-400 mb-8">Rewards and Penalties have been applied.</p>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    {/* CỘT 1: MVP (Winner) */}
+                                    <div className="md:col-span-3 bg-gradient-to-b from-yellow-900/50 to-slate-900 border-2 border-yellow-500 p-6 rounded-xl relative overflow-hidden text-center shadow-[0_0_50px_rgba(234,179,8,0.3)]">
+                                        <div className="absolute top-0 right-0 bg-yellow-500 text-black font-bold px-4 py-1 rounded-bl-xl">MVP</div>
+                                        <div className="text-6xl mb-2">{rankingResults[0].avatar}</div>
+                                        <h3 className="text-2xl font-bold text-yellow-400">{rankingResults[0].name}</h3>
+                                        <div className="text-sm text-yellow-200 mb-4">"{rankingResults[0].performance.comment}"</div>
+                                        
+                                        <div className="flex justify-center gap-4 text-sm font-bold">
+                                            <span className="text-green-400">+500 EXP</span>
+                                            <span className="text-purple-400">+Rare Badge</span>
+                                            <span className="text-blue-400">+Mystery Item</span>
+                                        </div>
+                                    </div>
+
+                                    {/* CỘT 2: BẢNG XẾP HẠNG (Những người còn lại) */}
+                                    <div className="md:col-span-2 space-y-3">
+                                        <h4 className="font-rpg text-gray-400 mb-2">TEAM STANDINGS</h4>
+                                        {rankingResults.slice(1, rankingResults.length - 1).map((m, idx) => (
+                                            <div key={idx} className="bg-slate-800 p-4 rounded flex items-center justify-between border-l-4 border-blue-500">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="font-rpg text-gray-500">#{m.ranking}</span>
+                                                    <span className="text-2xl">{m.avatar}</span>
+                                                    <div>
+                                                        <div className="font-bold">{m.name}</div>
+                                                        <div className="text-xs text-gray-400">Score: {m.performance.score}/10</div>
+                                                    </div>
+                                                </div>
+                                                <div className="text-green-400 text-xs font-bold">+100 EXP</div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* CỘT 3: CHÓT BẢNG (Loser) */}
+                                    <div className="md:col-span-1 bg-red-900/20 border border-red-500/50 p-4 rounded-xl flex flex-col items-center justify-center text-center relative">
+                                        <div className="absolute top-2 right-2 text-red-500"><i className="fas fa-exclamation-triangle"></i></div>
+                                        <h4 className="font-rpg text-red-400 mb-4 text-sm">NEEDS IMPROVEMENT</h4>
+                                        <div className="text-4xl mb-2 grayscale opacity-80">{rankingResults[rankingResults.length-1].avatar}</div>
+                                        <div className="font-bold text-red-300">{rankingResults[rankingResults.length-1].name}</div>
+                                        <div className="text-xs text-red-200 mt-2 mb-4">"{rankingResults[rankingResults.length-1].performance.comment}"</div>
+                                        
+                                        <div className="w-full bg-slate-900/50 p-2 rounded text-xs space-y-1">
+                                            <div className="text-red-500 font-bold">-20 HP (Damage)</div>
+                                            <div className="text-gray-400">-100 EXP</div>
+                                            <div className="text-yellow-600 font-bold">⚠️ Marked: "Lagging"</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="text-center mt-8">
+                                    <button onClick={() => setView('PROFILE')} className="text-gray-400 hover:text-white underline">
+                                        Check Profile to see updates
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            // 4. QUEST LOG VIEW (Đã fix lệch cột)
+            const QuestLogView = () => (
+                <div className="w-full h-full overflow-y-auto bg-slate-900 p-8 text-white">
+                    <h2 className="text-3xl font-rpg text-rpg-gold mb-6">QUEST LOG</h2>
+                    <div className="glass-panel p-6 rounded-xl overflow-x-auto">
+                        {/* Thêm min-w để không bị co cụm nếu màn hình nhỏ */}
+                        <table className="w-full text-left border-collapse min-w-[900px]">
+                            <thead>
+                                <tr className="text-gray-400 border-b border-gray-700 text-sm uppercase font-mono tracking-wider">
+                                    <th className="p-4 w-[20%]">Quest Name</th>
+                                    <th className="p-4 w-[15%]">Type</th>
+                                    <th className="p-4 w-[15%]">Assignee</th>
+                                    <th className="p-4 w-[15%]">Deadline</th>
+                                    <th className="p-4 w-[15%]">Status</th>
+                                    <th className="p-4 w-[20%]">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody className="text-sm">
+                                {quests.map(q => {
+                                    const assignee = members.find(m => m.id === q.assignee);
+                                    
+                                    // Tính % tiến độ dựa trên subtask
+                                    const totalTasks = q.subtasks ? q.subtasks.length : 0;
+                                    const doneTasks = q.subtasks ? q.subtasks.filter(s => s.done).length : 0;
+                                    const percent = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+
+                                    return (
+                                        <tr key={q.id} className="border-b border-gray-800 hover:bg-slate-800/50 transition cursor-pointer group" onClick={() => {setActiveQuestId(q.id); setView('QUEST_DETAIL');}}>
+                                            
+                                            {/* 1. Quest Name */}
+                                            <td className="p-4 font-bold text-white group-hover:text-rpg-gold transition">{q.name}</td>
+
+                                            {/* 2. Type */}
+                                            <td className="p-4">
+                                                <span className="text-[10px] text-purple-300 bg-purple-900/40 rounded px-2 py-1 border border-purple-500/30 font-bold tracking-wide">
+                                                    {q.type}
+                                                </span>
+                                            </td>
+
+                                            {/* 3. Assignee (Sửa lại hiển thị Avatar + Tên) */}
+                                            <td className="p-4">
+                                                {assignee ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xl filter drop-shadow-md">{assignee.avatar}</span>
+                                                        <span className="font-bold text-gray-300">{assignee.name.split(' ')[0]}</span>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-gray-600 italic">--</span>
+                                                )}
+                                            </td>
+
+                                            {/* 4. Deadline */}
+                                            <td className="p-4 font-mono text-gray-400">
+                                                {q.deadline ? (
+                                                    <span className={new Date(q.deadline) < new Date() ? 'text-red-400 font-bold' : ''}>
+                                                        {q.deadline}
+                                                    </span>
+                                                ) : '--'}
+                                            </td>
+
+                                            {/* 5. Status */}
+                                            <td className="p-4">
+                                                <span className={`text-[10px] px-2 py-1 rounded font-bold border uppercase ${
+                                                    q.status === 'NOT_STARTED' ? 'bg-gray-700/30 border-gray-600 text-gray-400' :
+                                                    q.status === 'ONGOING' ? 'bg-yellow-600/20 border-yellow-500 text-yellow-500' :
+                                                    q.status === 'LOCKED' ? 'bg-red-900/20 border-red-500 text-red-500' :
+                                                    'bg-green-600/20 border-green-500 text-green-500'
+                                                }`}>
+                                                    {q.status.replace('_', ' ')}
+                                                </span>
+                                            </td>
+
+                                            {/* 6. Progress */}
+                                            <td className="p-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex-1 bg-gray-700 h-2 rounded-full overflow-hidden">
+                                                        <div className={`h-full transition-all duration-500 ${percent === 100 ? 'bg-green-500' : 'bg-blue-500'}`} style={{width: `${percent}%`}}></div>
+                                                    </div>
+                                                    <div className="text-xs font-mono w-8 text-right">{percent}%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+
+            const QuestDetailView = () => {
+                // Lấy quest từ danh sách quests (đảm bảo cập nhật mới nhất)
+                const activeQuest = quests.find(q => q.id === activeQuestId);
+
+                // Nếu không tìm thấy quest (do lỗi ID) thì hiện thông báo
+                if (!activeQuest) return <div className="p-10 text-white">Quest Not Found (ID: {activeQuestId})</div>;
+
+                return (
+                    <div className="w-full h-full overflow-y-auto bg-slate-900 p-8 text-white">
+                        <button onClick={() => setView('MAP')} className="mb-6 flex items-center gap-2 text-gray-400 hover:text-white transition"><i className="fas fa-arrow-left"></i> Back to Map</button>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div className="lg:col-span-2 space-y-6">
+                                <div className="glass-panel p-6 rounded-xl border-l-4 border-rpg-gold">
+                                    <div className="flex justify-between items-start mb-4">
+                                        <h2 className="text-3xl font-rpg text-rpg-gold uppercase tracking-wider">{activeQuest.name}</h2>
+                                        <select 
+                                            value={activeQuest.status} 
+                                            onChange={(e) => handleStatusChange(e.target.value)}
+                                            className="bg-slate-700 border border-slate-500 rounded px-3 py-1 text-sm text-white focus:border-rpg-gold outline-none uppercase font-bold"
+                                        >
+                                            <option value="LOCKED">LOCKED</option>
+                                            <option value="NOT_STARTED">NOT STARTED</option>
+                                            <option value="STARTED">STARTED</option>
+                                            <option value="ONGOING">ONGOING</option>
+                                            <option value="FINISHED">FINISHED</option>
+                                            <option value="COMPLETED">COMPLETED</option>
+                                        </select>
+                                    </div>
+                                    
+                                    {/* KHU VỰC HIỂN THỊ NGÀY THÁNG */}
+                                    <div className="grid grid-cols-3 gap-4 bg-slate-800 p-4 rounded-lg mb-4 border border-slate-700">
+                                        <div>
+                                            <div className="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Assigned</div>
+                                            <div className="font-mono text-sm">{activeQuest.assignedDate || "--"}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Started</div>
+                                            <div className="font-mono text-sm text-blue-300">{activeQuest.startDate || "--"}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-[10px] text-red-400 uppercase font-bold tracking-wider">Deadline</div>
+                                            <div className="font-mono text-sm text-red-300">{activeQuest.deadline || "--"}</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-6">
+                                        <h3 className="font-bold mb-3 flex items-center gap-2 text-sm uppercase"><i className="fas fa-file-alt text-blue-400"></i> Submission & Feedback</h3>
+                                        <textarea 
+                                            className="w-full bg-slate-800 border border-slate-600 rounded p-3 text-white h-32 mb-3 focus:border-blue-500 font-mono text-sm"
+                                            placeholder="Enter output link or report content..."
+                                            value={activeQuest.output}
+                                            onChange={(e) => handleUpdateOutput(e.target.value)}
+                                        ></textarea>
+                                        <button onClick={handleAiReview} className="bg-purple-600 hover:bg-purple-500 px-6 py-2 rounded text-sm font-bold text-white shadow-lg flex items-center gap-2 mb-4 transition hover:scale-105">
+                                            <i className="fas fa-robot"></i> Request Detailed AI Review
+                                        </button>
+                                        
+                                        {/* Hiển thị AI Rating nếu có */}
+                                        {(activeQuest.aiRating || activeQuest.status === 'FINISHED') && (
+                                            <div className="bg-purple-900/30 border border-purple-500 p-4 rounded animate-pulse-slow relative">
+                                                <div className="absolute -top-3 right-4 bg-purple-500 text-white text-[10px] font-bold px-2 py-1 rounded">AI VERIFIED</div>
+                                                <div className="font-bold text-purple-300 mb-2 text-xs uppercase">AI EVALUATION REPORT</div>
+                                                <div className="text-sm mb-1"><strong>Score:</strong> {typeof activeQuest.aiRating === 'string' ? activeQuest.aiRating : (activeQuest.aiRating?.score + '/10' || 'N/A')}</div>
+                                                <pre className="text-xs text-gray-300 whitespace-pre-line font-sans">{activeQuest.aiRating?.comment || "Task completed. Good job!"}</pre>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Cột bên phải (Subtask & Fairness) giữ nguyên */}
+                            <div className="lg:col-span-1 space-y-6">
+                                <div className="glass-panel p-5 rounded-xl">
+                                    <h3 className="font-bold text-white mb-3 uppercase text-sm">Subtasks</h3>
+                                    <div className="space-y-2">
+                                        {activeQuest.subtasks.map(st => (
+                                            <div key={st.id} className="flex items-center gap-3 p-3 bg-slate-800/50 rounded hover:bg-slate-800 transition cursor-pointer">
+                                                <div className={`w-5 h-5 flex items-center justify-center rounded border ${st.done ? 'bg-green-500 border-green-500' : 'border-gray-500'}`}>
+                                                    {st.done && <i className="fas fa-check text-xs text-black"></i>}
+                                                </div>
+                                                <span className={`text-sm select-none ${st.done ? 'line-through text-gray-500' : 'text-gray-200'}`}>{st.text}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="glass-panel p-5 rounded-xl border border-blue-500/30">
+                                    <h3 className="font-bold text-blue-300 mb-4 text-sm uppercase"><i className="fas fa-balance-scale"></i> Fairness Scale</h3>
+                                    <div className="space-y-4">
+                                        {members.map(m => {
+                                            const impact = Math.round((activeQuest.difficulty * activeQuest.duration * 5) / m.level);
+                                            const isAssigned = activeQuest.assignee === m.id;
+                                            return (
+                                                <div key={m.id} className={`p-3 rounded border transition ${isAssigned ? 'bg-blue-900/30 border-blue-500' : 'bg-slate-800 border-slate-700'}`}>
+                                                    <div className="flex justify-between items-center mb-2">
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="text-xl">{m.avatar}</div>
+                                                            <div><div className="text-xs font-bold">{m.name}</div><div className="text-[10px] text-gray-400">{m.role}</div></div>
+                                                        </div>
+                                                        {!isAssigned ? <button onClick={() => handleAssign(activeQuest.id, m.id)} className="text-[10px] bg-slate-700 px-2 py-1 rounded">Assign</button> : <span className="text-[10px] text-blue-400 font-bold">ASSIGNED</span>}
+                                                    </div>
+                                                    <div className="relative w-full bg-slate-900 h-3 rounded-full overflow-hidden">
+                                                        <div className={`absolute top-0 left-0 h-full transition-all ${m.hp < 30 ? 'bg-red-500' : 'bg-green-500'}`} style={{width: `${m.hp}%`}}></div>
+                                                        {!isAssigned && <div className="absolute top-0 h-full bg-red-500/50" style={{left: `${m.hp - Math.min(m.hp, impact)}%`, width: `${Math.min(m.hp, impact)}%`}}></div>}
+                                                    </div>
+                                                    <div className="flex justify-between text-[9px] text-gray-500 mt-1"><span>HP: {m.hp}/100</span>{!isAssigned && <span className="text-red-400">Cost: -{impact}</span>}</div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+
+            // 5. CHAT VIEW (NVC FILTER - FIX ĐA NGÔN NGỮ)
+            const ChatView = () => {
+                const [input, setInput] = useState("");
+                const [msgs, setMsgs] = useState([
+                    {id: 1, sender: "Minh", text: "Welcome to the Guild! Don't forget to check the Map.", type: "other"}
+                ]);
+                
+                const [nvcStatus, setNvcStatus] = useState('SAFE'); // SAFE, WARNING, DANGER
+                const [suggestion, setSuggestion] = useState(null);
+
+                // --- AI PHÂN TÍCH (Update thêm Tiếng Anh) ---
+                const analyzeSentiment = (text) => {
+                    const lowerText = text.toLowerCase();
+                    
+                    // DANH SÁCH TỪ KHÓA NGUY HIỂM (DANGER)
+                    const dangerKeywords = ['ngu', 'điên', 'vô dụng', 'cút', 'stupid', 'idiot', 'dumb', 'useless', 'hate', 'shut up', 'nhảm', 'fuck'];
+                    
+                    // DANH SÁCH TỪ KHÓA CẦN CẢNH BÁO (WARNING)
+                    const warningKeywords = ['sơ sài', 'tệ', 'trễ', 'lâu', 'chán', 'bad', 'slow', 'late', 'lazy', 'weak'];
+
+                    // 1. Check Danger
+                    const foundDanger = dangerKeywords.find(word => lowerText.includes(word));
+                    if (foundDanger) {
+                        setNvcStatus('DANGER');
+                        setSuggestion({
+                            original: text,
+                            reason: `Phát hiện từ ngữ gây tổn thương: "${foundDanger}".`,
+                            nvcText: "I feel frustrated with the result. We need to review our process.",
+                            tone: "Constructive"
+                        });
+                        return;
+                    }
+
+                    // 2. Check Warning
+                    const foundWarning = warningKeywords.find(word => lowerText.includes(word));
+                    if (foundWarning) {
+                        setNvcStatus('WARNING');
+                        setSuggestion({
+                            original: text,
+                            reason: `Từ "${foundWarning}" có thể gây hiểu lầm là tiêu cực.`,
+                            nvcText: "I noticed this part is a bit short. I'm worried about the grade. Can you add more details?",
+                            tone: "Empathetic"
+                        });
+                        return;
+                    }
+
+                    // 3. Safe
+                    setNvcStatus('SAFE');
+                    setSuggestion(null);
+                };
+
+                const handleInputChange = (e) => {
+                    const txt = e.target.value;
+                    setInput(txt);
+                    analyzeSentiment(txt);
+                };
+
+                const applySuggestion = () => {
+                    if (suggestion) {
+                        setInput(suggestion.nvcText);
+                        setNvcStatus('SAFE');
+                        setSuggestion(null);
+                    }
+                };
+
+                const sendMsg = () => {
+                    if(!input.trim()) return;
+                    
+                    // Chặn gửi nếu đang Danger
+                    if (nvcStatus === 'DANGER') {
+                        alert("⚠️ Tin nhắn chứa ngôn từ không phù hợp. Vui lòng chỉnh sửa trước khi gửi!");
+                        return; 
+                    }
+
+                    setMsgs([...msgs, {id: Date.now(), sender: "You", text: input, type: "user"}]);
+                    setInput("");
+                    setNvcStatus('SAFE');
+                    setSuggestion(null);
+                };
+
+                return (
+                    <div className="flex flex-col h-full bg-slate-900 text-white relative">
+                        {/* Header */}
+                        <div className="p-4 border-b border-slate-700 bg-slate-800 flex justify-between items-center shadow-md z-20">
+                            <span className="font-bold flex items-center gap-2"><i className="fas fa-comments"></i> Guild Chat</span>
+                            
+                            <div className={`text-xs px-3 py-1 rounded border flex items-center gap-2 transition-all duration-300 ${
+                                nvcStatus === 'SAFE' ? 'bg-green-900/30 border-green-500 text-green-400' :
+                                nvcStatus === 'WARNING' ? 'bg-yellow-900/30 border-yellow-500 text-yellow-400 animate-pulse' :
+                                'bg-red-900/30 border-red-500 text-red-400 animate-pulse'
+                            }`}>
+                                <i className={`fas ${nvcStatus === 'SAFE' ? 'fa-shield-alt' : 'fa-exclamation-triangle'}`}></i> 
+                                {nvcStatus === 'SAFE' ? 'NVC Shield: Active' : nvcStatus === 'WARNING' ? 'Tone Check: Warning' : 'Toxic Detect: DANGER'}
+                            </div>
+                        </div>
+
+                        {/* --- CHAT BODY (ĐÃ CÓ HÌNH NỀN) --- */}
+                        <div className="flex-1 p-4 overflow-y-auto bg-slate-900 relative custom-scrollbar">
+                            
+                            {/* 👇 1. LỚP HÌNH NỀN (BACKGROUND) 👇 */}
+                            <div className="absolute inset-0 z-0 pointer-events-none">
+                                {/* Hình nền Fantasy */}
+                                <img 
+                                    src="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=2000&auto=format&fit=crop" 
+                                    className="w-full h-full object-cover opacity-20"
+                                    alt="Guild Background" 
+                                />
+                                {/* Lớp phủ màu tối dần xuống dưới để dễ đọc chữ */}
+                                <div className="absolute inset-0 bg-gradient-to-b from-slate-900/10 via-slate-900/50 to-slate-900"></div>
+                            </div>
+
+                            {/* 👇 2. NỘI DUNG TIN NHẮN (Nằm đè lên hình nền) 👇 */}
+                            <div className="relative z-10 space-y-4">
+                                {msgs.map(m => (
+                                    <div key={m.id} className={`flex ${m.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                        <div className={`max-w-[75%] p-3 rounded-xl text-sm shadow-lg border border-white/5 backdrop-blur-sm ${
+                                            m.type === 'user' 
+                                            ? 'bg-blue-600/90 text-white rounded-br-none' 
+                                            : 'bg-slate-700/80 text-gray-200 rounded-bl-none'
+                                        }`}>
+                                            <div className="text-[10px] font-bold opacity-70 mb-1 flex justify-between gap-4 text-rpg-gold">
+                                                <span>{m.sender}</span>
+                                                {m.type === 'user' && <i className="fas fa-check-double text-[8px] opacity-50"></i>}
+                                            </div>
+                                            {m.text}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* --- NVC SUGGESTION POPUP --- */}
+                        {suggestion && (
+                            <div className="absolute bottom-20 left-4 right-4 z-30 animate-bounce-small">
+                                <div className={`glass-panel p-4 rounded-xl border-l-4 shadow-2xl backdrop-blur-xl ${nvcStatus === 'DANGER' ? 'border-red-500 bg-slate-900/95' : 'border-yellow-500 bg-slate-900/95'}`}>
+                                    <div className="flex justify-between items-start mb-2">
+                                        <div className="flex items-center gap-2">
+                                            <div className={`w-6 h-6 rounded-full flex items-center justify-center ${nvcStatus === 'DANGER' ? 'bg-red-500' : 'bg-yellow-500'} text-black font-bold`}>!</div>
+                                            <span className="font-bold text-sm text-gray-200">AI Communication Coach</span>
+                                        </div>
+                                        <button onClick={() => setSuggestion(null)} className="text-gray-500 hover:text-white"><i className="fas fa-times"></i></button>
+                                    </div>
+                                    
+                                    <p className="text-xs text-gray-400 mb-3 italic">"{suggestion.reason}"</p>
+                                    
+                                    <div className="bg-slate-800 p-3 rounded border border-gray-600 mb-3">
+                                        <div className="text-[10px] text-green-400 uppercase font-bold mb-1">Suggest Replacement (NVC):</div>
+                                        <div className="text-sm text-white font-medium">"{suggestion.nvcText}"</div>
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                        <button onClick={applySuggestion} className="flex-1 bg-green-600 hover:bg-green-500 text-white text-xs font-bold py-2 rounded transition shadow-lg flex items-center justify-center gap-2">
+                                            <i className="fas fa-magic"></i> Apply Suggestion
+                                        </button>
+                                        {/* Nếu là Warning thì cho bỏ qua, Danger thì ẩn nút Ignore đi bắt sửa mới dc */}
+                                        {nvcStatus !== 'DANGER' && (
+                                            <button onClick={() => setSuggestion(null)} className="px-3 bg-gray-700 hover:bg-gray-600 text-white text-xs rounded transition">
+                                                Ignore
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Input Area */}
+                        <div className="p-4 bg-slate-800 border-t border-slate-700 flex gap-3 z-20">
+                            <input 
+                                value={input} 
+                                onChange={handleInputChange} 
+                                onKeyPress={e=>e.key==='Enter' && sendMsg()} 
+                                className={`flex-1 bg-slate-900 border rounded-full px-5 py-3 focus:outline-none text-white transition-all ${
+                                    nvcStatus === 'SAFE' ? 'border-slate-600 focus:border-blue-500' : 
+                                    nvcStatus === 'WARNING' ? 'border-yellow-500 focus:border-yellow-400' : 
+                                    'border-red-500 focus:border-red-400'
+                                }`} 
+                                placeholder={nvcStatus === 'DANGER' ? "Please rephrase your sentence..." : "Type a message..."} 
+                            />
+                            <button onClick={sendMsg} className={`w-12 h-12 rounded-full text-white shadow-lg transition transform hover:scale-110 flex items-center justify-center ${
+                                nvcStatus === 'SAFE' ? 'bg-blue-600 hover:bg-blue-500' : 
+                                'bg-gray-600 cursor-not-allowed opacity-50'
+                            }`}>
+                                <i className="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                );
+            };
+
+            const ProfileView = () => {
+                const member = members.find(m => m.id === activeMemberId) || members[0];
+                const chartRef = useRef(null);
+
+                useEffect(() => {
+                    const ctx = document.getElementById('skillChart');
+                    if (ctx) {
+                        if (chartRef.current) chartRef.current.destroy();
+                        chartRef.current = new Chart(ctx, {
+                            type: 'radar',
+                            data: {
+                                labels: ['Logic', 'Creativity', 'Leadership', 'Empathy', 'Tech', 'Communication', 'Time Mgmt', 'Resilience'],
+                                datasets: [{
+                                    label: 'Skill Stats',
+                                    data: Object.values(member.stats),
+                                    backgroundColor: 'rgba(251, 191, 36, 0.2)',
+                                    borderColor: '#fbbf24',
+                                    pointBackgroundColor: '#fff'
+                                }]
+                            },
+                            options: { scales: { r: { ticks: { display: false, max: 10 }, pointLabels: { color: 'white', font: {size: 10} }, grid: { color: 'rgba(255,255,255,0.1)' } } }, plugins: { legend: { display: false } } }
+                        });
+                    }
+                }, [activeMemberId]);
+
+                return (
+                    <div className="h-full bg-slate-900 p-8 text-white overflow-y-auto">
+                        <div className="max-w-5xl mx-auto">
+                            <div className="glass-panel p-8 rounded-2xl flex flex-col lg:flex-row gap-8 items-start mb-8">
+                                <div className="text-center w-full lg:w-1/3">
+                                    <div className="w-32 h-32 rounded-full border-4 border-rpg-gold flex items-center justify-center bg-slate-800 text-6xl shadow-xl mb-4 mx-auto relative">
+                                        {member.avatar}
+                                        <div className="absolute -bottom-2 bg-rpg-gold text-black text-xs font-bold px-2 py-1 rounded">Lvl {member.level}</div>
+                                    </div>
+                                    <h2 className="text-2xl font-bold">{member.name}</h2>
+                                    <div className="text-purple-400 font-bold mb-2">{member.role}</div>
+                                    <div className="bg-slate-800 rounded-full h-3 w-full mt-2 relative overflow-hidden">
+                                        <div className="bg-rpg-xp h-full" style={{width: `${(member.exp / member.nextLevelExp) * 100}%`}}></div>
+                                    </div>
+                                    <div className="text-xs text-gray-400 mt-1">{member.exp} / {member.nextLevelExp} EXP</div>
+                                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                                        {member.badges.map((b, i) => (
+                                            <span key={i} className="bg-yellow-900/50 text-yellow-300 border border-yellow-600 px-2 py-1 rounded text-xs"><i className="fas fa-medal"></i> {b}</span>
+                                        ))}
+                                    </div>
+                                    <button onClick={takePersonalityQuiz} className="mt-6 w-full bg-blue-600 hover:bg-blue-500 py-2 rounded font-bold text-sm shadow-lg border border-blue-400">
+                                        <i className="fas fa-brain"></i> Take Personality Quiz
+                                    </button>
+                                </div>
+                                <div className="flex-1 w-full space-y-6">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-slate-800 p-3 rounded border border-slate-600">
+                                            <div className="text-xs text-gray-400 uppercase">Current Quest</div>
+                                            <div className="font-bold text-yellow-400">{member.currentTask || "Idle"}</div>
+                                        </div>
+                                        <div className="bg-slate-800 p-3 rounded border border-slate-600">
+                                            <div className="text-xs text-gray-400 uppercase">Health</div>
+                                            <div className={`font-bold ${member.hp < 50 ? 'text-red-400' : 'text-green-400'}`}>{member.hp} / 100 HP</div>
+                                        </div>
+                                    </div>
+                                    <div className="h-64 relative">
+                                        <canvas id="skillChart"></canvas>
+                                    </div>
+                                    <div>
+                                        <div className="flex justify-between items-center mb-3 border-b border-gray-700 pb-2">
+                                            <h3 className="font-bold text-rpg-gold">Skill Evidence</h3>
+                                            <button className="text-xs bg-slate-700 px-2 py-1 rounded hover:bg-slate-600"><i className="fas fa-upload"></i> Upload</button>
+                                        </div>
+                                        {member.evidence.length > 0 ? member.evidence.map((ev, i) => (
+                                            <div key={i} className="bg-slate-800 p-3 rounded flex justify-between items-center mb-2">
+                                                <div><div className="font-bold text-sm">{ev.skill}</div><div className="text-xs text-blue-400 underline cursor-pointer">{ev.link}</div></div>
+                                                <span className="text-xs bg-green-900 text-green-400 px-2 py-1 rounded font-bold">{ev.status}</span>
+                                            </div>
+                                        )) : <div className="text-gray-500 italic text-sm text-center py-4 bg-slate-800/50 rounded">No evidence uploaded yet.</div>}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex gap-4 overflow-x-auto pb-4">
+                                {members.map(m => (
+                                    <div key={m.id} onClick={() => setActiveMemberId(m.id)} className={`min-w-[120px] p-4 rounded-xl cursor-pointer border-2 transition ${activeMemberId === m.id ? 'bg-slate-800 border-rpg-gold' : 'bg-slate-800/50 border-transparent hover:bg-slate-800'}`}>
+                                        <div className="text-3xl text-center mb-2">{m.avatar}</div>
+                                        <div className="text-center text-xs font-bold">{m.name.split(' ')[0]}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="flex h-screen w-full bg-black text-white font-roboto overflow-hidden">
+                    <div className="w-64 bg-slate-900 border-r border-slate-700 flex flex-col h-full z-20">
+                        <div className="p-4 border-b border-slate-700"><h1 className="font-rpg text-xl text-rpg-gold text-center">👾UNIQUEST👾</h1></div>
+                        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                            <button onClick={() => setView('MAP')} className={`w-full text-left p-3 rounded flex items-center gap-3 transition ${view === 'MAP' ? 'bg-slate-800 text-rpg-gold border-l-4 border-rpg-gold' : 'text-gray-400 hover:bg-slate-800'}`}><i className="fas fa-map w-5"></i> World Map</button>
+                            <button onClick={() => setView('QUEST_LOG')} className={`w-full text-left p-3 rounded flex items-center gap-3 transition ${view === 'QUEST_LOG' ? 'bg-slate-800 text-rpg-gold border-l-4 border-rpg-gold' : 'text-gray-400 hover:bg-slate-800'}`}><i className="fas fa-scroll w-5"></i> Quest Log</button>
+                            <button onClick={() => setView('REVIEW')} className={`w-full text-left p-3 rounded flex items-center gap-3 transition ${view === 'REVIEW' ? 'bg-slate-800 text-rpg-gold border-l-4 border-rpg-gold' : 'text-gray-400 hover:bg-slate-800'}`}><i className="fas fa-users-cog w-5"></i> Peer Review</button>
+                            <button onClick={() => setView('CHAT')} className={`w-full text-left p-3 rounded flex items-center gap-3 transition ${view === 'CHAT' ? 'bg-slate-800 text-rpg-gold border-l-4 border-rpg-gold' : 'text-gray-400 hover:bg-slate-800'}`}><i className="fas fa-comments w-5"></i> Guild Chat</button>
+                            <button onClick={() => setView('PROFILE')} className={`w-full text-left p-3 rounded flex items-center gap-3 transition ${view === 'PROFILE' ? 'bg-slate-800 text-rpg-gold border-l-4 border-rpg-gold' : 'text-gray-400 hover:bg-slate-800'}`}><i className="fas fa-user-shield w-5"></i> Heroes Profile</button>
+                        </div>
+
+                        {/* --- TEAM MOOD + DEADLINE SECTION --- */}
+                        <div className="sidebar-mood-box">
+                            {/* Mood */}
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="mood-orb"></div>
+                                <div>
+                                    <div className="font-rpg text-[10px] text-gray-400 mb-1">TEAM MOOD</div>
+                                    <div className="font-rpg text-sm text-white drop-shadow-md">Excited!!!</div>
+                                </div>
+                            </div>
+                            
+                            {/* Deadline (New) */}
+                            <div className="border-t border-slate-700 pt-3">
+                                <div className="flex justify-between items-end">
+                                    <div className="font-rpg text-[10px] text-gray-400">DEADLINE</div>
+                                    <div className="font-rpg text-xs text-red-400 animate-pulse">10 Days Left</div>
+                                </div>
+                            </div>
+                        </div>
+                        {/* ------------------------------------ */}
+
+                    </div>
+                    <div className="flex-1 h-full relative bg-slate-900">
+                        {view === 'MAP' && <MapView />}
+                        {view === 'REVIEW' && <PeerReviewView />}
+                        {view === 'PROFILE' && <ProfileView />}
+                        {view === 'QUEST_LOG' && <QuestLogView />}
+                        {view === 'QUEST_DETAIL' && <QuestDetailView />}
+                        {view === 'CHAT' && <ChatView />}
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [gameState, setGameState] = useState('ORACLE'); 
+            return (
+                <>
+                    {gameState === 'ORACLE' && <OracleScreen onChoosePath={(path) => setGameState(path === 'RITUAL' ? 'RITUAL' : 'APP')} />}
+                    {gameState === 'RITUAL' && <LeaderRitual onComplete={() => setGameState('APP')} />}
+                    {gameState === 'APP' && <MainApp />}
+                </>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
